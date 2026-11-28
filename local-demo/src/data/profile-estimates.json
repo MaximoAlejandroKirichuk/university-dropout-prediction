@@ -1,0 +1,65 @@
+{
+  "positiveClass": "Dropout",
+  "features": {
+    "first-semester": [
+      "Admission grade",
+      "Age at enrollment",
+      "Tuition fees up to date",
+      "Debtor",
+      "Scholarship holder",
+      "Curricular units 1st sem (enrolled)",
+      "Curricular units 1st sem (approved)",
+      "Curricular units 1st sem (grade)"
+    ],
+    "two-semesters": [
+      "Admission grade",
+      "Age at enrollment",
+      "Tuition fees up to date",
+      "Debtor",
+      "Scholarship holder",
+      "Curricular units 1st sem (enrolled)",
+      "Curricular units 1st sem (approved)",
+      "Curricular units 1st sem (grade)",
+      "Curricular units 2nd sem (approved)",
+      "Curricular units 2nd sem (grade)"
+    ]
+  },
+  "profiles": {
+    "profile-a": {
+      "inputs": {
+        "Admission grade": 125.0,
+        "Age at enrollment": 20,
+        "Tuition fees up to date": 1,
+        "Debtor": 0,
+        "Scholarship holder": 1,
+        "Curricular units 1st sem (enrolled)": 6,
+        "Curricular units 1st sem (approved)": 6,
+        "Curricular units 1st sem (grade)": 14.0,
+        "Curricular units 2nd sem (approved)": 6,
+        "Curricular units 2nd sem (grade)": 13.5
+      },
+      "estimates": {
+        "first-semester": 0.033734753568983686,
+        "two-semesters": 0.027705025319606228
+      }
+    },
+    "profile-b": {
+      "inputs": {
+        "Admission grade": 110.0,
+        "Age at enrollment": 30,
+        "Tuition fees up to date": 0,
+        "Debtor": 1,
+        "Scholarship holder": 0,
+        "Curricular units 1st sem (enrolled)": 6,
+        "Curricular units 1st sem (approved)": 1,
+        "Curricular units 1st sem (grade)": 10.0,
+        "Curricular units 2nd sem (approved)": 0,
+        "Curricular units 2nd sem (grade)": 0.0
+      },
+      "estimates": {
+        "first-semester": 0.9994060553981013,
+        "two-semesters": 0.9999557724283765
+      }
+    }
+  }
+}

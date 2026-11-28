@@ -1,0 +1,14 @@
+[
+  {
+    "id": "profile-a",
+    "name": "Steady progress",
+    "summary": "Passed all six first-semester courses and kept pace in the second.",
+    "values": [125.0, 20, 1, 0, 1, 6, 6, 14.0, 6, 13.5]
+  },
+  {
+    "id": "profile-b",
+    "name": "Early difficulties",
+    "summary": "Passed one of six first-semester courses and none in the second.",
+    "values": [110.0, 30, 0, 1, 0, 6, 1, 10.0, 0, 0.0]
+  }
+]

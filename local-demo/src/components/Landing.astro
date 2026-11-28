@@ -1,0 +1,179 @@
+---
+import profileData from '../data/profile-estimates.json';
+import { copy } from './copy.js';
+import './landing.css';
+
+interface Props { lang: 'en' | 'es' }
+const { lang } = Astro.props;
+const t = copy[lang];
+const locale = lang === 'es' ? 'es-AR' : 'en';
+const labels = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+const modelIds = ['first-semester', 'two-semesters'] as const;
+const academicKeys = [
+  'Admission grade',
+  'Curricular units 1st sem (enrolled)',
+  'Curricular units 1st sem (approved)',
+  'Curricular units 1st sem (grade)',
+  'Curricular units 2nd sem (approved)',
+  'Curricular units 2nd sem (grade)',
+] as const;
+const featureOrder = profileData.features['two-semesters'];
+const numbers = new Intl.NumberFormat(locale);
+const studyCutoff = 0.5;
+const profiles = Object.entries(profileData.profiles).map(([id, profile]) => {
+  const inputs: Record<string, number> = profile.inputs;
+  const early = profile.estimates['first-semester'];
+  const later = profile.estimates['two-semesters'];
+  const direction = later > early ? 'higher' : later < early ? 'lower' : 'same';
+  const earlyFlag = early >= studyCutoff;
+  const laterFlag = later >= studyCutoff;
+  const threshold = laterFlag
+    ? (earlyFlag ? 'stayedAbove' : 'crossedAbove')
+    : (earlyFlag ? 'crossedBelow' : 'stayedBelow');
+  const flag = (model: typeof modelIds[number]) =>
+    profile.estimates[model] >= studyCutoff ? t.flagged : t.notFlagged;
+  const input = (key: keyof typeof t.features) => {
+    const value = inputs[key];
+    if (key === 'Admission grade') return `${numbers.format(value)} / 200`;
+    if (key === 'Age at enrollment') return `${numbers.format(value)} ${t.years}`;
+    if (key === 'Tuition fees up to date') return value ? t.current : t.overdue;
+    if (key === 'Debtor' || key === 'Scholarship holder') return value ? t.yes : t.no;
+    return key.endsWith('(grade)') ? `${numbers.format(value)} / 20` : numbers.format(value);
+  };
+  return { id, name: t.examples[id as keyof typeof t.examples], input, flag,
+    conclusion: t.conclusion(direction, threshold) };
+});
+// Held-out counts reported in the notebook; these are not demo predictions.
+const testDropouts = 284;
+const detected = [242, 256];
+const sourceUrls = [
+  'https://colab.research.google.com/drive/1F9uokaJGXpPzbVVKBeEXSQQrf0EmRLf6',
+  'https://github.com/MaximoAlejandroKirichuk/university-dropout-prediction/blob/main/TP_Desercion_Grupo2.ipynb',
+  'https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success',
+];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width" />
+  <meta name="description" content={t.description} />
+  <link rel="alternate" hreflang="es" href="/" />
+  <link rel="alternate" hreflang="en" href="/en/" />
+  <title>{t.title}</title>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="wordmark" href="#top">
+      <span>{t.brand}</span>
+    </a>
+    <div class="mast-links">
+      <a class="method-link" href="#method">{t.method}</a>
+      <nav class="language" aria-label={t.language}>
+        <a href="/" lang="es" hreflang="es" aria-current={lang === 'es' ? 'page' : undefined}>Español</a>
+        <a href="/en/" lang="en" hreflang="en" aria-current={lang === 'en' ? 'page' : undefined}>English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">{t.title}</h1>
+        <p>{t.intro}</p>
+        <a class="cta" href="#profiles">{t.try}</a>
+      </div>
+      <figure class="evidence" aria-labelledby="evidence-title">
+        <figcaption id="evidence-title">{t.evidence}</figcaption>
+        <p class="evidence-scope">{t.evidenceScope}</p>
+        <dl class="evidence-rows">
+          {detected.map((count, i) => (
+            <div class="evidence-row">
+              <dt>{t.models[i]}</dt>
+              <dd>
+                <strong>{count}/{testDropouts}</strong>
+                <span>{labels.format(count / testDropouts)}</span>
+                <div class="evidence-track" aria-hidden="true"><span style={`--share: ${100 * count / testDropouts}%`}></span></div>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p class="takeaway">{t.takeaway}</p>
+      </figure>
+    </section>
+
+    <section id="profiles" class="demo" aria-labelledby="profiles-title">
+      <div class="wrap demo-inner">
+        <h2 id="profiles-title">{t.demo}</h2>
+        <p class="demo-intro">{t.demoIntro}</p>
+
+        {profiles.map(({ id, name, input, flag, conclusion }) => (
+          <article class="profile" id={id} aria-labelledby={`${id}-title`}>
+            <h3 id={`${id}-title`}>{name}</h3>
+            <dl class="profile-inputs" aria-label={t.academicInputs}>
+              {academicKeys.map(key => <div><dt>{t.features[key]}</dt><dd>{input(key)}</dd></div>)}
+            </dl>
+            <details class="profile-comparison" name="fictional-profile">
+              <summary>{t.compare}: {name}</summary>
+              <div class="profile-result">
+                <p class="model-takeaway"><strong>{conclusion}</strong></p>
+                <p>{t.addedInputs}</p>
+                <table class="input-comparison">
+                  <caption>{t.inputsUsed}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.input}</th>
+                      {t.comparisonModels.map(model => <th scope="col">{model}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {featureOrder.map((key: keyof typeof t.features) => (
+                      <tr class:list={{ added: !profileData.features['first-semester'].includes(key) }}>
+                        <th scope="row">{t.features[key]}</th>
+                        {modelIds.map(model => (
+                          <td>{profileData.features[model].includes(key) ? input(key) : t.notUsed}</td>
+                        ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <th scope="row">{t.estimate}</th>
+                        {modelIds.map(model => (
+                          <td>{flag(model)}</td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  </table>
+                  <p class="disclaimer">{t.disclaimer} {t.threshold}</p>
+                </div>
+              </details>
+            </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="method wrap" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">{t.method}</h2>
+      <p class="method-lead">{t.methodLead}</p>
+      <dl class="decisions">
+        {t.decisions.map(([label, details]) => <div><dt>{label}</dt><dd>{details}</dd></div>)}
+      </dl>
+      <p class="method-limit">{t.limit}</p>
+      <p class="method-contribution"><strong>{t.contributionLabel}</strong> {t.contribution}</p>
+      <details class="method-detail">
+        <summary>{t.inputHeading}</summary>
+        <dl>{t.inputBreakdown.map(([label, details]) => <div><dt>{label}</dt><dd>{details}</dd></div>)}</dl>
+      </details>
+      <details class="method-detail">
+        <summary>{t.technical}</summary>
+        <dl>{t.technicalNotes.map(([label, details]) => <div><dt>{label}</dt><dd>{details}</dd></div>)}</dl>
+        <p>{t.evalHelp}</p>
+        <dl>{[0.894, 0.927].map((accuracy, i) => <div><dt>{t.models[i]}</dt><dd>{labels.format(accuracy)}</dd></div>)}</dl>
+      </details>
+      <div class="sources">{sourceUrls.map((url, i) => <a href={url}>{t.sources[i]}</a>)}</div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>{t.footer}</span><a href="#top">{t.top}</a></footer>
+</body>
+</html>
