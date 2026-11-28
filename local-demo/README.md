@@ -2,20 +2,9 @@
 
 The bilingual Astro demo compares two saved academic models for two fictional notebook profiles. The browser displays prerendered comparisons and never calls a prediction endpoint. These estimates are not advice about real students.
 
-## Netlify build settings
-
-| Setting | Value |
-| --- | --- |
-| Base directory | `local-demo` |
-| Build command | `npm run build` |
-| Publish directory | `dist` (relative to the base directory) |
-| Node.js | 22 |
-
-Import the repository into Netlify and select `main` as the production branch. The root [`netlify.toml`](../netlify.toml) sets the base directory, build command, and publish directory. The demo's [`.nvmrc`](.nvmrc) selects Node.js 22. Netlify publishes only the static site, not the study notebook. No adapter, functions, or Python process is needed.
-
 ## Run locally
 
-From `local-demo`, run `npm ci` and `npm run dev`, then open [http://127.0.0.1:4324](http://127.0.0.1:4324). For a production check, run `npm run build` and serve only `dist/` with a static file server. Check both `/` (Spanish) and `/en/` (English).
+With Node.js 22, run `npm ci` and `npm run dev` from `local-demo`, then open [http://127.0.0.1:4324](http://127.0.0.1:4324). For a production check, run `npm run build` and serve only `dist/` with a static file server. Check both `/` (Spanish) and `/en/` (English).
 
 ## Regenerate and verify the profile data
 
