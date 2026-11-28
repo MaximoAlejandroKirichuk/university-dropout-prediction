@@ -11,7 +11,7 @@ The bilingual Astro demo compares two saved academic models for two fictional no
 | Publish directory | `dist` (relative to the base directory) |
 | Node.js | 22 |
 
-Set these in the [Netlify build settings](https://docs.netlify.com/build/configure-builds/monorepos/) for the demo site. No adapter, functions, or Python process is needed for the build or for hosting. The portfolio is outside this configuration.
+Import the repository into Netlify and select `main` as the production branch. The root [`netlify.toml`](../netlify.toml) sets the base directory, build command, and publish directory. The demo's [`.nvmrc`](.nvmrc) selects Node.js 22. Netlify publishes only the static site, not the study notebook. No adapter, functions, or Python process is needed.
 
 ## Run locally
 
